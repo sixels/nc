@@ -9568,8 +9568,9 @@ pub unsafe fn statfs<P: AsRef<Path>>(filename: P, buf: &mut statfs_t) -> Result<
 pub unsafe fn statfs64<P: AsRef<Path>>(filename: P, buf: &mut statfs64_t) -> Result<(), Errno> {
     let filename = CString::new(filename.as_ref());
     let filename_ptr = filename.as_ptr() as usize;
+    let buf_size = core::mem::size_of::<statfs64_t>();
     let buf_ptr = buf as *mut statfs64_t as usize;
-    syscall2(SYS_STATFS64, filename_ptr, buf_ptr).map(drop)
+    syscall3(SYS_STATFS64, filename_ptr, buf_size, buf_ptr).map(drop)
 }
 
 pub unsafe fn statmount(
