@@ -1506,9 +1506,21 @@ pub unsafe fn faccessat2<P: AsRef<Path>>(
 pub unsafe fn fallocate(fd: i32, mode: i32, offset: loff_t, len: loff_t) -> Result<(), Errno> {
     let fd = fd as usize;
     let mode = mode as usize;
-    let offset = offset as usize;
-    let len = len as usize;
-    unsafe { syscall4(SYS_FALLOCATE, fd, mode, offset, len).map(drop) }
+    #[cfg(target_endian = "little")]
+    let (off_a, off_b, len_a, len_b) = (
+        offset as u32 as usize,
+        ((offset as u64) >> 32) as usize,
+        len as u32 as usize,
+        ((len as u64) >> 32) as usize,
+    );
+    #[cfg(target_endian = "big")]
+    let (off_a, off_b, len_a, len_b) = (
+        ((offset as u64) >> 32) as usize,
+        offset as u32 as usize,
+        ((len as u64) >> 32) as usize,
+        len as u32 as usize,
+    );
+    unsafe { syscall6(SYS_FALLOCATE, fd, mode, off_a, off_b, len_a, len_b).map(drop) }
 }
 
 /// Create and initialize fanotify group.
@@ -2190,8 +2202,9 @@ pub unsafe fn fstatfs(fd: i32, buf: &mut statfs_t) -> Result<(), Errno> {
 /// ```
 pub unsafe fn fstatfs64(fd: i32, buf: &mut statfs64_t) -> Result<(), Errno> {
     let fd = fd as usize;
+    let buf_size = core::mem::size_of::<statfs64_t>();
     let buf_ptr = core::ptr::from_mut(buf) as usize;
-    unsafe { syscall2(SYS_FSTATFS64, fd, buf_ptr).map(drop) }
+    unsafe { syscall3(SYS_FSTATFS64, fd, buf_size, buf_ptr).map(drop) }
 }
 
 /// Flush all modified in-core data refered by `fd` to disk.
@@ -2258,8 +2271,11 @@ pub unsafe fn ftruncate(fd: i32, length: off_t) -> Result<(), Errno> {
 /// ```
 pub unsafe fn ftruncate64(fd: i32, len: loff_t) -> Result<(), Errno> {
     let fd = fd as usize;
-    let len = len as usize;
-    unsafe { syscall2(SYS_FTRUNCATE64, fd, len).map(drop) }
+    #[cfg(target_endian = "little")]
+    let (len_a, len_b) = (len as u32 as usize, ((len as u64) >> 32) as usize);
+    #[cfg(target_endian = "big")]
+    let (len_a, len_b) = (((len as u64) >> 32) as usize, len as u32 as usize);
+    unsafe { syscall4(SYS_FTRUNCATE64, fd, 0, len_a, len_b).map(drop) }
 }
 
 /// Fast user-space locking.
@@ -6514,8 +6530,12 @@ pub unsafe fn pread64(fd: i32, buf: &mut [u8], offset: off_t) -> Result<ssize_t,
     let fd = fd as usize;
     let count = buf.len();
     let buf_ptr = buf.as_mut_ptr() as usize;
-    let offset = offset as usize;
-    unsafe { syscall4(SYS_PREAD64, fd, buf_ptr, count, offset).map(|ret| ret as ssize_t) }
+    let offset = offset as i64;
+    #[cfg(target_endian = "little")]
+    let (off_a, off_b) = (offset as u32 as usize, ((offset as u64) >> 32) as usize);
+    #[cfg(target_endian = "big")]
+    let (off_a, off_b) = (((offset as u64) >> 32) as usize, offset as u32 as usize);
+    unsafe { syscall6(SYS_PREAD64, fd, buf_ptr, count, 0, off_a, off_b).map(|ret| ret as ssize_t) }
 }
 
 /// Read from a file descriptor without changing file offset.
@@ -6754,8 +6774,11 @@ pub unsafe fn pwrite64(fd: i32, buf: &[u8], offset: loff_t) -> Result<ssize_t, E
     let fd = fd as usize;
     let count = buf.len();
     let buf_ptr = buf.as_ptr() as usize;
-    let offset = offset as usize;
-    unsafe { syscall4(SYS_PWRITE64, fd, buf_ptr, count, offset).map(|ret| ret as ssize_t) }
+    #[cfg(target_endian = "little")]
+    let (off_a, off_b) = (offset as u32 as usize, ((offset as u64) >> 32) as usize);
+    #[cfg(target_endian = "big")]
+    let (off_a, off_b) = (((offset as u64) >> 32) as usize, offset as u32 as usize);
+    unsafe { syscall6(SYS_PWRITE64, fd, buf_ptr, count, 0, off_a, off_b).map(|ret| ret as ssize_t) }
 }
 
 /// Write to a file descriptor without changing file offset.
@@ -10403,8 +10426,11 @@ pub unsafe fn truncate<P: AsRef<Path>>(filename: P, length: off_t) -> Result<(),
 pub unsafe fn truncate64<P: AsRef<Path>>(path: P, len: loff_t) -> Result<(), Errno> {
     let path = CString::new(path.as_ref());
     let path_ptr = path.as_ptr() as usize;
-    let len = len as usize;
-    unsafe { syscall2(SYS_TRUNCATE64, path_ptr, len).map(drop) }
+    #[cfg(target_endian = "little")]
+    let (len_a, len_b) = (len as u32 as usize, ((len as u64) >> 32) as usize);
+    #[cfg(target_endian = "big")]
+    let (len_a, len_b) = (((len as u64) >> 32) as usize, len as u32 as usize);
+    unsafe { syscall4(SYS_TRUNCATE64, path_ptr, 0, len_a, len_b).map(drop) }
 }
 
 /// Set file mode creation mask.
