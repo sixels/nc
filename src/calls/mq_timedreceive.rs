@@ -61,15 +61,17 @@ pub unsafe fn mq_timedreceive(
     let mqdes = mqdes as usize;
     let msg_ptr = msg.as_mut_ptr() as usize;
     let msg_len = msg.len();
-    let msg_prio = msg_prio as *mut u32 as usize;
-    let abs_timeout_ptr = abs_timeout as *const timespec_t as usize;
-    syscall5(
-        SYS_MQ_TIMEDRECEIVE,
-        mqdes,
-        msg_ptr,
-        msg_len,
-        msg_prio,
-        abs_timeout_ptr,
-    )
-    .map(|ret| ret as ssize_t)
+    let msg_prio = core::ptr::from_mut(msg_prio) as usize;
+    let abs_timeout_ptr = core::ptr::from_ref(abs_timeout) as usize;
+    unsafe {
+        syscall5(
+            SYS_MQ_TIMEDRECEIVE,
+            mqdes,
+            msg_ptr,
+            msg_len,
+            msg_prio,
+            abs_timeout_ptr,
+        )
+        .map(|ret| ret as ssize_t)
+    }
 }

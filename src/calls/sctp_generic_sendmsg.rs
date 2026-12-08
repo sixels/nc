@@ -11,18 +11,20 @@ pub unsafe fn sctp_generic_sendmsg(
     let msg_len = msg.len();
     let to_ptr = to.as_ptr() as usize;
     let to_len = to.len();
-    let sinfo_ptr = sinfo as *mut sctp_sndrcvinfo_t as usize;
+    let sinfo_ptr = core::ptr::from_mut(sinfo) as usize;
     let _flags = flags as usize;
     // FIXME(Shaohua): Parameter error
-    syscall6(
-        SYS_SCTP_GENERIC_SENDMSG,
-        sockfd,
-        msg_ptr,
-        msg_len,
-        to_ptr,
-        to_len,
-        sinfo_ptr,
-        //flags,
-    )
-    .map(|ret| ret as ssize_t)
+    unsafe {
+        syscall6(
+            SYS_SCTP_GENERIC_SENDMSG,
+            sockfd,
+            msg_ptr,
+            msg_len,
+            to_ptr,
+            to_len,
+            sinfo_ptr,
+            //flags,
+        )
+        .map(|ret| ret as ssize_t)
+    }
 }

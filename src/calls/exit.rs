@@ -7,6 +7,8 @@
 /// ```
 pub unsafe fn exit(status: i32) -> ! {
     let status = status as usize;
-    let _ret = syscall1(SYS_EXIT, status);
-    unreachable!();
+    unsafe {
+        let _ret = syscall1(SYS_EXIT, status);
+        core::hint::unreachable_unchecked();
+    }
 }

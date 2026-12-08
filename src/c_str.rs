@@ -20,11 +20,15 @@ use core::ptr;
 /// ```
 /// use nc::c_str::strlen;
 /// let buf = &[b'h', b'e', b'l', b'l', b'o', 0];
-/// let l = strlen(buf.as_ptr() as usize, buf.len());
+/// let l = unsafe { strlen(buf.as_ptr() as usize, buf.len()) };
 /// assert_eq!(l, 5);
 /// ```
+///
+/// # Safety
+/// - `buf` is a pointer to raw buffer memory
+/// - `len` should not be larger than length of buffer
 #[must_use]
-pub fn strlen(buf: usize, len: usize) -> usize {
+pub unsafe fn strlen(buf: usize, len: usize) -> usize {
     let buf_ptr = buf as *const u8;
     for i in 0..len {
         let chr: u8 = unsafe { *buf_ptr.wrapping_add(i) };
@@ -95,7 +99,7 @@ impl CString {
     #[must_use]
     fn into_inner(self) -> Box<[u8]> {
         let this = mem::ManuallyDrop::new(self);
-        unsafe { ptr::read(&this.inner) }
+        unsafe { ptr::read(ptr::from_ref(&this.inner)) }
     }
 
     #[must_use]
@@ -142,7 +146,7 @@ impl CStr {
     #[inline]
     #[allow(clippy::missing_const_for_fn)]
     unsafe fn from_bytes_with_nul_unchecked(bytes: &[u8]) -> &Self {
-        &*(bytes as *const [u8] as *const Self)
+        unsafe { &*(ptr::from_ref(bytes) as *const Self) }
     }
 
     #[must_use]
@@ -156,7 +160,7 @@ impl CStr {
     #[allow(clippy::missing_const_for_fn)]
     // NOTE(Shaohua): const unsafe feature is not available in rustc 1.46 stable.
     pub fn to_bytes_with_nul(&self) -> &[u8] {
-        unsafe { &*(&self.inner as *const [u8]) }
+        unsafe { &*(ptr::from_ref(&self.inner)) }
     }
 }
 

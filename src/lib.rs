@@ -159,15 +159,6 @@
 //! [relibc]: https://gitlab.redox-os.org/redox-os/relibc.git
 //! [nix]: https://github.com/nix-rust/nix
 
-#![deny(
-    warnings,
-    clippy::all,
-    clippy::cargo,
-    clippy::nursery,
-    clippy::pedantic
-)]
-#![allow(dead_code)]
-#![allow(unknown_lints)]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 #[macro_use]
@@ -248,11 +239,17 @@ mod platform;
 #[path = "platform/netbsd-x86_64/mod.rs"]
 mod platform;
 
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+#[path = "platform/darwin-aarch64/mod.rs"]
+mod platform;
+
 #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
 #[path = "platform/darwin-x86_64/mod.rs"]
 mod platform;
 
 pub mod restore;
+
+#[cfg(target_os = "linux")]
 pub mod util;
 
 mod wrappers;

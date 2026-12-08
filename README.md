@@ -2,14 +2,14 @@
 # nc
 
 ![Build status](https://github.com/xushaohua/nc/actions/workflows/rust.yml/badge.svg)
-[![Latest version](https://img.shields.io/crates/v/nc.svg)](https://crates.io/crates/nc)
-[![Documentation](https://docs.rs/nc/badge.svg)](https://docs.rs/nc)
+![Latest version](https://img.shields.io/crates/v/nc.svg)](https://crates.io/crates/nc)
+![Documentation](https://docs.rs/nc/badge.svg)](https://docs.rs/nc)
 ![Minimum rustc version](https://img.shields.io/badge/rustc-1.63+-yellow.svg)
 ![License](https://img.shields.io/crates/l/nc.svg)
 
 Access system calls directly without `std` or `libc`.
 
-- [Documentation](https://docs.rs/nc)
+- [Document](https://docs.rs/nc)
 - [Release notes](https://github.com/xushaohua/nc/tags)
 
 Features:
@@ -110,10 +110,8 @@ fn main() {
   - aarch64
 - freebsd
   - x86-64
-- netbsd
-  - x86-64
-- mac os
-  - x86-64
+- macos
+  - arm64
 
 ## Related projects
 
@@ -124,4 +122,4 @@ fn main() {
 
 ## License
 
-This library is govered by [Apache-2.0 License](LICENSE).
+nc is [Apache-2.0 Licensed](LICENSE).
