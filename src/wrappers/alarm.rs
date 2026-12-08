@@ -6,6 +6,11 @@ use crate::{itimerval_t, setitimer, Errno, ITIMER_REAL};
 
 #[allow(clippy::cast_possible_truncation)]
 #[allow(clippy::cast_possible_wrap)]
+/// Arrange for a `SIGALRM` signal to be delivered after `seconds` seconds.
+///
+/// # Safety
+/// Invokes the raw `setitimer` syscall directly.
+#[allow(clippy::cast_sign_loss)]
 pub unsafe fn alarm(seconds: u32) -> Result<u32, Errno> {
     let mut it = itimerval_t::default();
     it.it_value.tv_sec = seconds as isize;

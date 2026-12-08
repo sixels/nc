@@ -33,6 +33,7 @@ pub struct stat_t {
 
 /// This matches struct stat64 in glibc2.1, hence the absolutely
 /// insane amounts of padding around `dev_t`.
+///
 /// Note: The kernel zero's the padded region because glibc might read them
 /// in the hope that the kernel has stretched to using larger sizes.
 #[repr(C)]

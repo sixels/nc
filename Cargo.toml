@@ -3,7 +3,6 @@ name = "nc"
 version = "0.9.8"
 authors = ["Xu Shaohua <shaohua@biofan.org>"]
 readme = "README.md"
-homepage = "https://github.com/xushaohua/nc"
 repository = "https://github.com/xushaohua/nc"
 documentation = "https://docs.rs/nc"
 description = "Access system calls directly"
@@ -37,6 +36,7 @@ unwrap_used = "deny"
 
 missing_errors_doc = "allow"
 multiple_crate_versions = "allow"
+used_underscore_items = "allow"
 
 [lints.rust]
 dead_code = "allow"

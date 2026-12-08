@@ -62,7 +62,6 @@ pub const MINSIGSTKSZ: usize = 2048;
 pub const SIGSTKSZ: usize = 8192;
 
 /// Here we must cater to libcs that poke about in kernel headers.
-
 pub type sa_sigaction_fn_t = fn(i32, &mut siginfo_t, usize);
 
 /// `sa_sigaction_fn_t` as usize
