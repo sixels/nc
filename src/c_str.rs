@@ -111,8 +111,7 @@ impl CString {
     #[must_use]
     #[inline]
     pub const fn is_empty(&self) -> bool {
-        // TODO(Shaohua): Check null bytes
-        self.as_bytes_with_nul().len() == 0
+        self.len() == 0
     }
 
     #[must_use]
