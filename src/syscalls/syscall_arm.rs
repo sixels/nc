@@ -10,14 +10,21 @@ use core::arch::asm;
 
 use super::types::{check_errno, Errno, Sysno};
 
+// Note: In Thumb-2 mode (default on armv7-linux-androideabi), LLVM reserves `r7`
+// as the frame pointer and rejects `in("r7")` operands. Passing the syscall number
+// in a general-purpose register and saving/restoring `r7` on the stack works safely
+// in both ARM and Thumb-2 modes.
+
 #[inline]
 pub unsafe fn syscall0(n: Sysno) -> Result<usize, Errno> {
     let ret: usize;
     asm!(
+        "push {{r7}}",
         "mov r7, {n}",
-        "swi 0",
-         n = in(reg) n,
-         lateout("r0") ret,
+        "svc #0",
+        "pop {{r7}}",
+        n = in(reg) n,
+        lateout("r0") ret,
     );
     check_errno(ret)
 }
@@ -26,11 +33,12 @@ pub unsafe fn syscall0(n: Sysno) -> Result<usize, Errno> {
 pub unsafe fn syscall1(n: Sysno, a1: usize) -> Result<usize, Errno> {
     let ret: usize;
     asm!(
+        "push {{r7}}",
         "mov r7, {n}",
-        "swi 0",
-         n = in(reg) n,
-         in("r0") a1,
-         lateout("r0") ret,
+        "svc #0",
+        "pop {{r7}}",
+        n = in(reg) n,
+        inout("r0") a1 => ret,
     );
     check_errno(ret)
 }
@@ -39,12 +47,13 @@ pub unsafe fn syscall1(n: Sysno, a1: usize) -> Result<usize, Errno> {
 pub unsafe fn syscall2(n: Sysno, a1: usize, a2: usize) -> Result<usize, Errno> {
     let ret: usize;
     asm!(
+        "push {{r7}}",
         "mov r7, {n}",
-        "swi 0",
-         n = in(reg) n,
-         in("r0") a1,
-         in("r1") a2,
-         lateout("r0") ret,
+        "svc #0",
+        "pop {{r7}}",
+        n = in(reg) n,
+        inout("r0") a1 => ret,
+        in("r1") a2,
     );
     check_errno(ret)
 }
@@ -53,13 +62,14 @@ pub unsafe fn syscall2(n: Sysno, a1: usize, a2: usize) -> Result<usize, Errno> {
 pub unsafe fn syscall3(n: Sysno, a1: usize, a2: usize, a3: usize) -> Result<usize, Errno> {
     let ret: usize;
     asm!(
+        "push {{r7}}",
         "mov r7, {n}",
-        "swi 0",
-         n = in(reg) n,
-         in("r0") a1,
-         in("r1") a2,
-         in("r2") a3,
-         lateout("r0") ret,
+        "svc #0",
+        "pop {{r7}}",
+        n = in(reg) n,
+        inout("r0") a1 => ret,
+        in("r1") a2,
+        in("r2") a3,
     );
     check_errno(ret)
 }
@@ -74,14 +84,15 @@ pub unsafe fn syscall4(
 ) -> Result<usize, Errno> {
     let ret: usize;
     asm!(
+        "push {{r7}}",
         "mov r7, {n}",
-        "swi 0",
-         n = in(reg) n,
-         in("r0") a1,
-         in("r1") a2,
-         in("r2") a3,
-         in("r3") a4,
-         lateout("r0") ret,
+        "svc #0",
+        "pop {{r7}}",
+        n = in(reg) n,
+        inout("r0") a1 => ret,
+        in("r1") a2,
+        in("r2") a3,
+        in("r3") a4,
     );
     check_errno(ret)
 }
@@ -97,15 +108,16 @@ pub unsafe fn syscall5(
 ) -> Result<usize, Errno> {
     let ret: usize;
     asm!(
+        "push {{r7}}",
         "mov r7, {n}",
-        "swi 0",
-         n = in(reg) n,
-         in("r0") a1,
-         in("r1") a2,
-         in("r2") a3,
-         in("r3") a4,
-         in("r4") a5,
-         lateout("r0") ret,
+        "svc #0",
+        "pop {{r7}}",
+        n = in(reg) n,
+        inout("r0") a1 => ret,
+        in("r1") a2,
+        in("r2") a3,
+        in("r3") a4,
+        in("r4") a5,
     );
     check_errno(ret)
 }
@@ -122,16 +134,17 @@ pub unsafe fn syscall6(
 ) -> Result<usize, Errno> {
     let ret: usize;
     asm!(
+        "push {{r7}}",
         "mov r7, {n}",
-        "swi 0",
-         n = in(reg) n,
-         in("r0") a1,
-         in("r1") a2,
-         in("r2") a3,
-         in("r3") a4,
-         in("r4") a5,
-         in("r5") a6,
-         lateout("r0") ret,
+        "svc #0",
+        "pop {{r7}}",
+        n = in(reg) n,
+        inout("r0") a1 => ret,
+        in("r1") a2,
+        in("r2") a3,
+        in("r3") a4,
+        in("r4") a5,
+        in("r5") a6,
     );
     check_errno(ret)
 }
